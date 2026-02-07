@@ -2,12 +2,19 @@
 import React, { useState, useEffect } from 'react';
 import { Play } from 'lucide-react';
 import { ExternalLinkDiv } from '@/lib/external-link-utils';
-import { fetchYouTubeVideos } from '@/services/youtube';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Video {
   title: string;
   url: string;
   thumbnail: string;
+}
+
+interface DatabaseVideo {
+  video_id: string;
+  title: string;
+  youtube_url: string;
+  thumbnail_url: string;
 }
 
 export function YouTubeVideoList() {
@@ -22,16 +29,23 @@ export function YouTubeVideoList() {
   const loadYouTubeVideos = async () => {
     try {
       setError(null);
-      const youtubeVideos = await fetchYouTubeVideos();
 
-      if (youtubeVideos.length === 0) {
-        setError('No videos found. Please check your YouTube API configuration.');
+      // Fetch videos from Supabase cache (synced weekly from YouTube API)
+      const { data, error: dbError } = await supabase
+        .from('spfc_latest_videos')
+        .select('*')
+        .order('published_at', { ascending: false });
+
+      if (dbError) throw dbError;
+
+      if (!data || data.length === 0) {
+        setError('No videos found. Videos are synced weekly - check back soon!');
         setVideos([]);
       } else {
-        const formattedVideos: Video[] = youtubeVideos.map(video => ({
+        const formattedVideos: Video[] = (data as DatabaseVideo[]).map(video => ({
           title: video.title,
-          url: video.videoUrl,
-          thumbnail: video.thumbnailUrl
+          url: video.youtube_url,
+          thumbnail: video.thumbnail_url
         }));
         setVideos(formattedVideos);
       }

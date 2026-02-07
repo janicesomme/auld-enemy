@@ -69,27 +69,33 @@ export default function HomePage() {
 
   const fetchData = async () => {
     try {
-      console.log('Fetching latest YouTube video...');
+      console.log('Fetching latest YouTube video from database...');
 
-      // Fetch latest video from YouTube API
-      const youtubeVideos = await fetchYouTubeVideos();
+      // Fetch latest video from Supabase cache (synced weekly from YouTube API)
+      const { data, error } = await supabase
+        .from('spfc_latest_videos')
+        .select('*')
+        .order('published_at', { ascending: false })
+        .limit(1);
 
-      if (youtubeVideos && youtubeVideos.length > 0) {
-        const latestYoutubeVideo = youtubeVideos[0];
+      if (error) throw error;
+
+      if (data && data.length > 0) {
+        const latestVideo = data[0];
 
         const transformedVideo: Video = {
-          video_id: latestYoutubeVideo.id,
-          title: latestYoutubeVideo.title,
-          description: latestYoutubeVideo.description,
-          thumbnail_url: latestYoutubeVideo.thumbnailUrl,
-          youtube_url: latestYoutubeVideo.videoUrl,
-          published_at: latestYoutubeVideo.publishedAt
+          video_id: latestVideo.video_id,
+          title: latestVideo.title,
+          description: latestVideo.description,
+          thumbnail_url: latestVideo.thumbnail_url,
+          youtube_url: latestVideo.youtube_url,
+          published_at: latestVideo.published_at
         };
 
         setLatestVideo(transformedVideo);
-        console.log('Set latest video:', transformedVideo);
+        console.log('Set latest video from database:', transformedVideo);
       } else {
-        console.warn('No YouTube videos found');
+        console.warn('No YouTube videos found in database');
       }
     } catch (error) {
       console.error('Error fetching YouTube videos:', error);
