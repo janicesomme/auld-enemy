@@ -25,10 +25,11 @@ interface Result {
 
 export default function Results() {
   const navigate = useNavigate();
-  const { syncFixtures, loading: syncing } = useSyncFixtures();
+  const { syncFixtures, loading: syncing, result: syncResult } = useSyncFixtures();
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const navigationItems = [
     { label: 'Home', path: '/' },
@@ -133,14 +134,25 @@ export default function Results() {
             {/* Refresh Button */}
             <button
               onClick={async () => {
-                await syncFixtures();
-                await fetchResults();
+                setRefreshing(true);
+                try {
+                  const syncData = await syncFixtures();
+                  if (syncData?.success) {
+                    console.log(`✅ Synced ${syncData.matchesUpserted} matches`);
+                  } else {
+                    console.log('⚠️ Sync completed but no matches updated');
+                  }
+                  await fetchResults();
+                } catch (error) {
+                  console.error('❌ Refresh failed:', error);
+                }
+                setRefreshing(false);
               }}
-              disabled={syncing}
+              disabled={refreshing || syncing}
               className="text-white hover:text-gray-300 transition-colors disabled:opacity-50"
               title="Refresh results from website"
             >
-              <RefreshCw className={`w-6 h-6 ${syncing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-6 h-6 ${refreshing || syncing ? 'animate-spin' : ''}`} />
             </button>
 
             {/* Hamburger Menu */}
