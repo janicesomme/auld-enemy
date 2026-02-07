@@ -91,7 +91,10 @@ function extractMatchesFromHtml(html: string): ParsedMatch[] {
 serve(async (req) => {
   // Handle CORS
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response('ok', {
+      status: 200,
+      headers: corsHeaders
+    });
   }
 
   if (req.method !== 'GET' && req.method !== 'POST') {
