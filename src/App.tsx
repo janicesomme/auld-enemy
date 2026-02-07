@@ -36,6 +36,7 @@ import League from "./pages/League";
 import Fixtures from "./pages/Fixtures";
 import Results from "./pages/Results";
 import Socials from "./pages/Socials";
+import FanOwnershipDashboard from "./pages/FanOwnershipDashboard";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -81,6 +82,7 @@ function App() {
               <Route path="/socials" element={<Socials />} />
               <Route path="/leaderboard" element={<Leaderboard />} />
               <Route path="/match-bingo" element={<MatchBingo />} />
+              <Route path="/fan-ownership" element={<FanOwnershipDashboard />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/hot-o-meter" element={<HotOMeter />} />
               <Route path="*" element={<NotFound />} />
