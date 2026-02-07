@@ -102,8 +102,8 @@ export function TopNavTabs() {
                       <DropdownMenuItem
                         key={item.path}
                         onClick={() => {
-                          navigate(item.path);
                           setOpenDropdown(null);
+                          navigate(item.path);
                         }}
                         className={`cursor-pointer ${
                           isItemActive
