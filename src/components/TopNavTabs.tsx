@@ -19,8 +19,7 @@ const allTabs: Tab[] = [
   { label: "Home", path: "/" },
   { label: "News", path: "/news" },
   { label: "Videos", path: "/youtube" },
-  { label: "Fixtures", path: "/fixtures" },
-  { label: "Results", path: "/results" },
+  { label: "Community", path: "/fan-ownership" },
   {
     label: "Play",
     submenu: [
@@ -29,6 +28,8 @@ const allTabs: Tab[] = [
       { label: "Player Ratings", path: "/player-ratings" },
       { label: "Final Player Ratings", path: "/final-player-ratings" },
       { label: "Leaderboard", path: "/leaderboard" },
+      { label: "Fixtures", path: "/fixtures" },
+      { label: "Results", path: "/results" },
     ],
   },
 ];
