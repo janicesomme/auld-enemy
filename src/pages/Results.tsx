@@ -62,7 +62,12 @@ export default function Results() {
   useEffect(() => {
     // Sync fixtures from website when page loads, then fetch results
     const syncAndFetch = async () => {
-      await syncFixtures();
+      try {
+        await syncFixtures();
+      } catch (error) {
+        console.error('Failed to sync fixtures:', error);
+        // Continue even if sync fails - just load existing results
+      }
       await fetchResults();
     };
     syncAndFetch();
