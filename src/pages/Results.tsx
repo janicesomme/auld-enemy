@@ -60,17 +60,9 @@ export default function Results() {
   }, []);
 
   useEffect(() => {
-    // Sync fixtures from website when page loads, then fetch results
-    const syncAndFetch = async () => {
-      try {
-        await syncFixtures();
-      } catch (error) {
-        console.error('Failed to sync fixtures:', error);
-        // Continue even if sync fails - just load existing results
-      }
-      await fetchResults();
-    };
-    syncAndFetch();
+    // Just fetch existing results on page load
+    // Users can click refresh button to sync fresh data from website
+    fetchResults();
   }, []);
 
   const fetchResults = async () => {
