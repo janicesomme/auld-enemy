@@ -19,6 +19,8 @@ const allTabs: Tab[] = [
   { label: "Home", path: "/" },
   { label: "News", path: "/news" },
   { label: "Videos", path: "/youtube" },
+  { label: "Fixtures", path: "/fixtures" },
+  { label: "Results", path: "/results" },
   {
     label: "Play",
     submenu: [
