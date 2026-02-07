@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
@@ -36,7 +36,7 @@ const allTabs: Tab[] = [
 export function TopNavTabs() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const dropdownRefs = useRef<{ [key: string]: any }>({});
 
   const isPathActive = (tab: Tab): boolean => {
     if (tab.path) {
@@ -58,12 +58,11 @@ export function TopNavTabs() {
         if (tab.submenu) {
           return (
             <li key={tab.label} className="flex-1">
-              <DropdownMenu
-                open={openDropdown === tab.label}
-                onOpenChange={(open) =>
-                  setOpenDropdown(open ? tab.label : null)
+              <DropdownMenu onOpenChange={(open) => {
+                if (!open && dropdownRefs.current[tab.label]) {
+                  // Dropdown is closing
                 }
-              >
+              }}>
                 <DropdownMenuTrigger asChild>
                   <button
                     className="relative px-1 pb-1 md:px-2 transition focus:outline-none w-full flex items-center justify-center gap-1"
@@ -82,7 +81,7 @@ export function TopNavTabs() {
                     <ChevronDown
                       className={`w-4 h-4 transition-transform ${
                         isActive ? "text-[#EAEAEA]" : "text-[#A0A0A0]"
-                      } ${openDropdown === tab.label ? "rotate-180" : ""}`}
+                      }`}
                     />
                     {isActive && (
                       <span
@@ -95,6 +94,9 @@ export function TopNavTabs() {
                 <DropdownMenuContent
                   align="center"
                   className="bg-[#1A1A1A] border-[#333] min-w-48"
+                  ref={(el) => {
+                    if (el) dropdownRefs.current[tab.label] = el;
+                  }}
                 >
                   {tab.submenu.map((item) => {
                     const isItemActive = pathname.startsWith(item.path);
@@ -102,7 +104,6 @@ export function TopNavTabs() {
                       <DropdownMenuItem
                         key={item.path}
                         onClick={() => {
-                          setOpenDropdown(null);
                           navigate(item.path);
                         }}
                         className={`cursor-pointer ${
